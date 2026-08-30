@@ -21,3 +21,9 @@ Route::get('/callback3', [MainController::class, 'callback3']);
 
 // Тестирование замыканий closure
 Route::get('/callback4', [MainController::class, 'callback4']);
+
+// Обучение callback
+Route::get('/callback5', [MainController::class, 'callback5']);
+
+// Обучение closure
+Route::get('/closure6', [MainController::class, 'closure6']);

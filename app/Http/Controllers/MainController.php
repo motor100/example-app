@@ -97,4 +97,31 @@ class MainController extends Controller
         echo $counterB();
         echo $counterB();
     }
+
+    public function callback5()
+    {
+        $numbers = [0,1,2,3,4,5,6,7,8,9];
+
+        $filteredArray = filterArray($numbers, function($item) {
+            return $item % 2 == 0;
+        });
+
+        info($filteredArray);
+    
+        // learning callback js
+        // return view('rearning-callback');
+    }
+
+    public function closure6()
+    {
+        $numbers = [1,2,3,4,5,6,7,8,9,10];
+    
+        $isEven = createMultiplierCheck(2);
+
+        info(filterArray($numbers, $isEven));
+
+        $isDivisibleByThree = createMultiplierCheck(3);
+
+        info(filterArray($numbers, $isDivisibleByThree));
+    }
 }
