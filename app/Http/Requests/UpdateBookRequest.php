@@ -33,6 +33,7 @@ class UpdateBookRequest extends FormRequest
              * 
              * Это позволяет API поддерживать метод PATCH (частичное обновление, когда клиент присылает для изменения только одно поле, например, только title
              */
+            'category_id' => 'sometimes|required|integer|exists:categories,id',
             'title' => 'sometimes|required|min:3|max:255',
             'author' => 'sometimes|required|min:3|max:255',
             //'image' => 'nullable|min:3|max:255', // это обычный текст

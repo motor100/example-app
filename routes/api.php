@@ -9,3 +9,8 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::apiResource('books', BookController::class);
+
+// Нагрузочное тестирование
+Route::get('/ping', function () {
+    return response()->json(['message' => 'pong']);
+});
