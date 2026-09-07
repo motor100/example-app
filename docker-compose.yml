@@ -1,0 +1,34 @@
+services:
+  # Наш сервис базы данных PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: laravel_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${FORWARD_DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - laravel_net
+
+  # Графический интерфейс для postgresql
+  adminer:
+    image: adminer:latest
+    container_name: laravel_adminer
+    restart: always
+    ports:
+      - "8888:8080" # <-- левый порт внешний (твой 8888), правый — внутренний в контейнере (всегда 8080)
+    networks:
+      - laravel_net
+
+networks:
+  laravel_net:
+    driver: bridge
+
+volumes:
+  pgdata:
+    driver: local
