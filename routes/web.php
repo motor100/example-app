@@ -2,10 +2,15 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MainController;
+use App\Http\Controllers\PostgreController;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Тестирование posgresql
+Route::get('/without-join', [PostgreController::class, 'without_join']);
+
 
 // Route для редиректа
 Route::get('/abc{model}', [MainController::class, 'link_redirect']);
