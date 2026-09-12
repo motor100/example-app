@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\PostgreController;
+use App\Http\Controllers\RedisController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -10,6 +11,9 @@ Route::get('/', function () {
 
 // Тестирование posgresql
 Route::get('/without-join', [PostgreController::class, 'without_join']);
+
+// Тестирование Redis
+Route::get('/redis', [RedisController::class, 'start']);
 
 
 // Route для редиректа
