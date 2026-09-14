@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IndexBookRequest;
 use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
 use App\Http\Resources\BookResource;
@@ -11,9 +12,18 @@ use App\Models\Book;
 class BookController extends Controller
 {
     /**
+     * Подсказка по методам
+     * GET /api/books (список)
+     * POST /api/books (создание)
+     * GET /api/books/{id} (просмотр одной)
+     * PUT/PATCH /api/books/{id} (обновление)
+     * DELETE /api/books/{id} (удаление)
+     */
+
+    /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(IndexBookRequest $request)
     {
         //$books = Book::all(); // Метод all() без связи через отношения
 
@@ -22,10 +32,20 @@ class BookController extends Controller
         // $books = Book::with('category')->get(); // Получить все записи
         //$books = Book::with('category')->paginate(2);
 
+        // Эти фильтрации сейчас не нужны, т.к. добавлена валидация IndexBookRequest
         // Фильтрация
-
+        
         $perPage = intval($request->query('per_page', 15));
-        if ($perPage > 100) { $perPage = 100; }
+        
+        /*
+        if ($perPage > 100) {
+            $perPage = 100; 
+        }
+
+        if ($perPage < 1) {
+            $perPage = 1;
+        }
+        */
 
         // 1. Вместо ->get() или ->paginate() начинаем строить запрос через ::query()
         /**
@@ -43,12 +63,21 @@ class BookController extends Controller
          * Если параметра нет, Laravel просто пропускает этот кусок, не ломая цепочку SQL-запроса
         */
         $query->when($request->query('author'), function ($q, $author) {
-            return $q->where('author', 'like', "%{$author}%");
+            // 1. Сначала «обезвреживаем» спецсимволы
+            // Сначала экранируем сам бэкслеш, затем процент, затем подчеркивание
+            $safeAuthor = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $author);
+
+            return $q->where('author', 'like', "%{$safeAuthor}%");
         });
 
         // 3. Поиск по названию: если в GET-запросе есть ?search=..., ищем по title
         $query->when($request->query('search'), function ($q, $search) {
-            return $q->where('title', 'like', "%{$search}%");
+            // 1. Сначала «обезвреживаем» спецсимволы
+            // Сначала экранируем сам бэкслеш, затем процент, затем подчеркивание
+            $safeSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+
+            // 2. Передаем в LIKE уже очищенную строку
+            return $q->where('title', 'like', "%{$safeSearch}%");
         });
 
         // 4. Фильтр по ID категории: если прислали ?category_id=...

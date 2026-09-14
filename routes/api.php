@@ -8,7 +8,10 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::apiResource('books', BookController::class);
+// Оборачиваем наши книги в защитную броню throttle Rate Limiter
+Route::middleware('throttle:api')->group(function () {
+    Route::apiResource('books', BookController::class);
+});
 
 // Нагрузочное тестирование
 Route::get('/ping', function () {
