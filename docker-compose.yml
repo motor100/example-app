@@ -15,6 +15,17 @@ services:
     networks:
       - laravel_net
 
+  # ДОБАВЛЯЕМ СЮДА REDIS
+  redis:
+    image: redis:alpine
+    container_name: laravel_redis
+    restart: always
+    command: redis-server --requirepass SuperSecretPassword123 # <-- ДОБАВИЛИ ПАРОЛЬ
+    ports:
+      - "6379:6379" # Важно! Этот порт откроет доступ для Go, который будет запущен на ПК
+    networks:
+      - laravel_net
+
   # Графический интерфейс для postgresql
   adminer:
     image: adminer:latest

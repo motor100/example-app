@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\File;
 
 class StoreBookRequest extends FormRequest
 {
@@ -29,7 +30,13 @@ class StoreBookRequest extends FormRequest
             'title' => 'required|min:3|max:255',
             'author' => 'required|min:3|max:255',
             //'image' => 'nullable|min:3|max:255', // это обычный текст
-            'image' => 'nullable|url|min:3|max:255', // это url
+            // 'image' => 'nullable|url|min:3|max:255', // это url
+            'image' => [
+                'required',
+                File::types(['jpg', 'jpeg', 'png']) // Добавим jpeg на всякий случай
+                    ->min('50kb') // Пишем строкой с указанием единиц, так понятнее
+                    ->max('5mb')  // Давай расширим до 5МБ, ведь Go с легкостью сожмет тяжелый файл!
+            ],
             'description' => 'required|min:3|max:65535'
         ];
     }

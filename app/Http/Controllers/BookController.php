@@ -6,8 +6,10 @@ use App\Http\Requests\IndexBookRequest;
 use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
 use App\Http\Resources\BookResource;
-use Illuminate\Http\Request;
+//use Illuminate\Http\Request;
 use App\Models\Book;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Redis;
 
 class BookController extends Controller
 {
@@ -106,43 +108,40 @@ class BookController extends Controller
      */
     public function store(StoreBookRequest $request)
     {
+        // 1. Берем только валидированные данные
         $validated = $request->validated();
-        // Laravel возвращает массив только тех полей, которые прошли валидацию
+        
+        // 2. Извлекаем объект загруженного файла
+        /** @var \Illuminate\Http\UploadedFile $file */
+        $file = $request->file('image');
 
-        // Мой обычный способ заполнения полей для создания/обновления модели
-        /*
-        $book = Book::create([
-            // Тут еще нужно заполнить 'category_id'
-            'title' => $validated['title'],
-            'author' => $validated['author'],
-            'image' => $validated['image'],
-            'description' => $validated['description'],
-        ]);
-        */
+        // 3. Сохраняем файл на диск с уникальным именем. Даже если загрузить один и тот же файл несколько раз - имя загруженного файла будет уникальное
+        // Вернет полный путь относительно диска 'public'
+        $sourcePath = Storage::disk('public')->putFile('covers/originals', $file);
 
-        // Новый и улучшенный способ заполнения полей для создания/обновления модели
-        /**
-         * Важное правило
-         * $validated должен быть отвалидирован через Request или $request->validate()
-         */
+        // 5. Подменяем в массиве $validated объект файла на текстовое имя файла для БД. 
+        // Не создаем новый ключ, например $validated['new_image'], а именно подменяем. Потому что далее идет Book::create($validated) и в БД нет поля 'new_image'
+        $validated['image'] = $sourcePath;
 
+        // Поле status запишется как 'processing' автоматически на уровне БД благодаря default() в миграции,
+        // но мы можем явно это контролировать, если нужно.
+        $validated['status'] = 'processing';
+
+        // 6. Создаем запись в базе данных PostgreSQL
         $book = Book::create($validated);
 
-        /* Конструкция if ($book) после Book::create(...) почти всегда избыточна. 
-        Если Eloquent не сможет создать запись (например, упадет база), 
-        Laravel выбросит системное исключение (Exception), и до условия if код даже не дойдет. */
-        //if ($book) {
-            // Ответ через хелпер response() в JSON как обычно
-            /*
-            return response()->json([
-                        'success' => true,
-                        //'data' => 'model was created'
-                        'data' => $book
-                    ], 201); // status 201 Created 
-            */
-        //}
+        // 7. Формируем структуру данных для микросервиса Go
+        $taskData = [
+            'book_id'     => $book->id,
+            'source_path' => $sourcePath, // Передаем путь относительно папки storage/app/public/
+        ];
 
-        // Ответ через BookResource. Recsource это дополнительный слой между контроллером и JSON
+        // 8. Пушим задачу в Redis в список (очередь) под названием 'image_processing_queue'
+        // Запомни: Redis принимает только строки, поэтому обязательно кодируем массив в JSON!
+        // Запомнил. Там только пара ключ-значение. Только цифры и строки, и никаких этих ваших басурманских массивов!
+        Redis::rpush('image_processing_queue', json_encode($taskData));
+
+        // 9. Возвращаем клиенту ответ через BookResource (прослойка между контроллером и JSON ответом клиенту)
         return (new BookResource($book))
                     ->response()
                     ->setStatusCode(201);

@@ -19,6 +19,7 @@ class BookResource extends JsonResource
             'title'       => $this->title,
             'author'      => $this->author,
             'image' => $this->image,
+            'status'      => $this->status,
             'description' => $this->description,
             'created_at'  => $this->created_at->toIso8601String(),
 

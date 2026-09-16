@@ -20,6 +20,7 @@ class Book extends Model
         'title',
         'author',
         'image',
+        'status',
         'description',
     ];
 
