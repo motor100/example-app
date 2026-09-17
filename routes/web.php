@@ -36,3 +36,9 @@ Route::get('/callback5', [MainController::class, 'callback5']);
 
 // Обучение closure
 Route::get('/closure6', [MainController::class, 'closure6']);
+
+// Тестирование вывода и отправки в контроллер PoliMorph связей (отношений)
+Route::get('/polimorph', [MainController::class, 'polimorph'])->name('polimorph');
+
+// Тестирование вывода и отправки в контроллер PoliMorph связей (отношений) хэндлер
+Route::post('/polimorph-store', [MainController::class, 'polimorph_store'])->name('polimorph.store');

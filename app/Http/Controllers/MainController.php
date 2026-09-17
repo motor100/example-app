@@ -124,4 +124,57 @@ class MainController extends Controller
 
         info(filterArray($numbers, $isDivisibleByThree));
     }
+
+    public function polimorph()
+    {
+        // Подгружаем данные для дропдауна
+        $posts = \App\Models\Post::select('id', 'title')->get();
+        $videos = \App\Models\Video::select('id', 'title')->get();
+
+        return view('polimorph', compact('posts', 'videos'));
+    }
+
+    public function polimorph_store(Request $request)
+    {
+        // 1. Первичная валидация структуры данных
+        $request->validate([
+            'body'   => 'required|string|max:1000',
+            'target' => [
+                'required', 
+                'string', 
+                // Регулярка проверяет, что строка строго формата "буквы-цифры" (например, post-12)
+                'regex:/^[a-z]+-[0-9]+$/' 
+            ],
+        ]);
+
+        // 2. Парсим составное значение
+        /**
+         * Когда мы слева от знака = пишем конструкцию [$type, $id], PHP понимает это так:
+         * Возьми элемент с индексом 0 из вернувшегося массива и запиши его в переменную $type.
+         * Возьми элемент с индексом 1 и запиши его в переменную $id.
+         * 
+         * Аналог старой конструкции
+         * $parts = explode('-', $request->input('target'));
+         * $type = $parts[0];
+         * $id = $parts[1];
+         */
+        [$type, $id] = explode('-', $request->input('target'));
+
+        // 3. Получаем класс модели из Morph Map
+        $modelClass = \Illuminate\Database\Eloquent\Relations\Relation::getMorphedModel($type);
+
+        // 4. Дополнительная строгая проверка безопасности
+        if (!$modelClass || !$modelClass::where('id', $id)->exists()) {
+            return back()->withErrors(['target' => 'Выбранная сущность не существует или не поддерживает комментирование.']);
+        }
+
+        // 5. Находим модель и создаем комментарий через связь
+        $model = $modelClass::find($id);
+        $model->comments()->create([
+            'user_id' => \Illuminate\Support\Facades\Auth::id() ?? 1, // Заглушка, пока нет авторизации
+            'body'    => $request->input('body'),
+        ]);
+
+        return back()->with('success', 'Комментарий успешно добавлен!');
+    }
 }
