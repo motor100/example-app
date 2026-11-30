@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
+use App\Jobs\ProcessSimpleTask;
+
 class MainController extends Controller
 {
     /**
@@ -176,5 +178,29 @@ class MainController extends Controller
         ]);
 
         return back()->with('success', 'Комментарий успешно добавлен!');
+    }
+
+    public function worker()
+    {
+        /** 
+         * 
+         * Иммитация тяжелой задачи Job 3 секунды 
+         */
+        // Метод dispatch() по умолчанию отправляет задачу в очередь 'default'
+        //ProcessSimpleTask::dispatch('Привет из фоновой очереди!');
+
+        //return 'Задача добавлена в очередь!';
+        
+        /** 
+         * Иммитация отправки письма
+         * 
+         */
+        //\App\Jobs\SendWelcomeEmail::dispatch(\App\Models\User::first());
+
+        /** 
+         * Реальная отправка письма
+         */
+        \App\Jobs\SendEmail::dispatch(\App\Models\User::first());
+
     }
 }

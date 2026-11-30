@@ -42,3 +42,6 @@ Route::get('/polimorph', [MainController::class, 'polimorph'])->name('polimorph'
 
 // Тестирование вывода и отправки в контроллер PoliMorph связей (отношений) хэндлер
 Route::post('/polimorph-store', [MainController::class, 'polimorph_store'])->name('polimorph.store');
+
+// Воркер
+Route::get('/worker', [MainController::class, 'worker']);
